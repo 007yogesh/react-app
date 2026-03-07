@@ -9,13 +9,13 @@ const DjangoTest = () => {
   }, []);
 
   const fetchTodos = async () => {
-    const res = await fetch('http://007yogesh.pythonanywhere.com/api/todos/');
+    const res = await fetch('https://007yogesh.pythonanywhere.com/api/todos/');
     const data = await res.json();
     setTodos(data);
   }
 
   const addTodo = async () => {
-    await fetch('http://007yogesh.pythonanywhere.com/api/todos/', {
+    await fetch('https://007yogesh.pythonanywhere.com/api/todos/', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ title: input, done: false })
@@ -25,7 +25,7 @@ const DjangoTest = () => {
   }
 
   const deleteTodo = async (id) => {
-    await fetch(`http://007yogesh.pythonanywhere.com/api/todos/${id}/`, {
+    await fetch(`https://007yogesh.pythonanywhere.com/api/todos/${id}/`, {
       method: 'DELETE',
     });
     fetchTodos();
