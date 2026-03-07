@@ -3,35 +3,63 @@ import TodoItem from "./TodoItem";
 import TodoInput from "./TodoInput";
 
 const TodoApp = () => {
-
-  const [todos, setTodos] = useState(JSON.parse(localStorage.getItem(('todos'))) || []);
+  const [todos, setTodos] = useState([]);
   const [input, setInput] = useState('');
-  useEffect(() => { localStorage.setItem('todos', JSON.stringify(todos)) }, [todos]);
 
-  const handleAdd = (e) => {
-    setTodos([...todos, { text: input, done: false }]);
+  useEffect(() => {
+    fetchTodos();
+  }, []);
+
+  const fetchTodos = async () => {
+    const res = await fetch('http://127.0.0.1:8000/api/todos/');
+    const data = await res.json();
+    setTodos(data);
+  }
+
+  const handleAdd = async () => {
+    await fetch('http://127.0.0.1:8000/api/todos/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: input, done: false })
+    });
     setInput("");
-  }
-  const handaleDelete = (index) => {
-    setTodos(todos.filter((item, i) => i !== index))
+    fetchTodos();
   }
 
-  const handaleCompleted = (index) => {
-    setTodos(todos.map((todo, i) => i === index ? { ...todo, done: !todo.done } : todo));
-
+  const handaleDelete = async (id) => {
+    await fetch(`http://127.0.0.1:8000/api/todos/${id}/`, {
+      method: 'DELETE',
+    });
+    fetchTodos();
   }
+
+  const handaleCompleted = async (id, done) => {
+    await fetch(`http://127.0.0.1:8000/api/todos/${id}/`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ done: !done })
+    });
+    fetchTodos();
+  }
+
   return (
     <div className="max-w-md mx-auto mt-10 p-6 bg-white rounded-lg shadow-lg">
       <h1 className="text-2xl font-bold text-center text-blue-600 mb-4">TodoApp</h1>
-      <TodoInput input={input} handleAdd={handleAdd} setInput={setInput}></TodoInput>
+      <TodoInput input={input} handleAdd={handleAdd} setInput={setInput} />
       <div>
-        {todos.map((todo, index) => (
-
-          <TodoItem key={index} text={todo.text} done={todo.done} index={index} onDelete={handaleDelete} onComplete={handaleCompleted}></TodoItem>
-
+        {todos.map((todo) => (
+          <TodoItem
+            key={todo.id}
+            text={todo.title}
+            done={todo.done}
+            index={todo.id}
+            onDelete={handaleDelete}
+            onComplete={() => handaleCompleted(todo.id, todo.done)}
+          />
         ))}
       </div>
-    </div>);
+    </div>
+  );
 };
 
 export default TodoApp;

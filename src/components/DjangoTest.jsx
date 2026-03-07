@@ -1,29 +1,62 @@
 import { useState, useEffect } from 'react';
 
 const DjangoTest = () => {
-  const [message, setMessage] = useState('');
   const [todos, setTodos] = useState([]);
+  const [input, setInput] = useState('');
 
   useEffect(() => {
-    // Hello message
-    fetch('http://127.0.0.1:8000/api/hello/')
-      .then(res => res.json())
-      .then(data => setMessage(data.message));
-
-    // Todos
-    fetch('http://127.0.0.1:8000/api/todos/')
-      .then(res => res.json())
-      .then(data => setTodos(data));
+    fetchTodos();
   }, []);
+
+  const fetchTodos = async () => {
+    const res = await fetch('http://127.0.0.1:8000/api/todos/');
+    const data = await res.json();
+    setTodos(data);
+  }
+
+  const addTodo = async () => {
+    await fetch('http://127.0.0.1:8000/api/todos/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: input, done: false })
+    });
+    setInput('');
+    fetchTodos();
+  }
+
+  const deleteTodo = async (id) => {
+    await fetch(`http://127.0.0.1:8000/api/todos/${id}/`, {
+      method: 'DELETE',
+    });
+    fetchTodos();
+  }
 
   return (
     <div className="max-w-md mx-auto mt-20 p-6 bg-white rounded-lg shadow-lg">
-      <h1 className="text-2xl font-bold text-blue-600">Django + React 🎉</h1>
-      <p className="mt-4">{message}</p>
-      <h2 className="text-xl font-bold mt-6 mb-2">Todos:</h2>
+      <h1 className="text-2xl font-bold text-blue-600 mb-4">Django Todos 🎉</h1>
+      <div className="flex gap-2 mb-4">
+        <input
+          className="border p-2 rounded flex-1"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder="नया todo लिखो"
+        />
+        <button
+          className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-700"
+          onClick={addTodo}
+        >
+          Add
+        </button>
+      </div>
       {todos.map((todo) => (
-        <div key={todo.id} className="p-2 border-b">
+        <div key={todo.id} className="flex justify-between p-2 border-b">
           <p>{todo.title}</p>
+          <button
+            className="bg-red-500 text-white px-2 py-1 rounded hover:bg-red-700"
+            onClick={() => deleteTodo(todo.id)}
+          >
+            Delete
+          </button>
         </div>
       ))}
     </div>
