@@ -17,7 +17,7 @@ const TodoApp = () => {
   }
 
   const handleAdd = async () => {
-    await fetch('http://127.0.0.1:8000/api/todos/', {
+    await fetch('http://007yogesh.pythonanywhere.com/api/todos/', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ title: input, done: false })
@@ -27,14 +27,14 @@ const TodoApp = () => {
   }
 
   const handaleDelete = async (id) => {
-    await fetch(`http://127.0.0.1:8000/api/todos/${id}/`, {
+    await fetch(`http://007yogesh.pythonanywhere.com/api/todos/${id}/`, {
       method: 'DELETE',
     });
     fetchTodos();
   }
 
   const handaleCompleted = async (id, done) => {
-    await fetch(`http://127.0.0.1:8000/api/todos/${id}/`, {
+    await fetch(`http://007yogesh.pythonanywhere.com/api/todos/${id}/`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ done: !done })
