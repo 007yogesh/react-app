@@ -11,7 +11,7 @@ const TodoApp = () => {
   }, []);
 
   const fetchTodos = async () => {
-    const res = await fetch('http://127.0.0.1:8000/api/todos/');
+    const res = await fetch('http://007yogesh.pythonanywhere.com/api/todos/');
     const data = await res.json();
     setTodos(data);
   }
